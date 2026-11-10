@@ -1,0 +1,10 @@
+# Dependencies resolve from the sibling DSH checkout through this symlink.
+node_modules
+
+# Build output (the running DSH loads lib/index.js and lib/client.js from disk).
+lib
+
+# Local acceptance captures and the Playwright harness.
+.verify
+
+.DS_Store

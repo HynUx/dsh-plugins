@@ -1,0 +1,245 @@
+/* Sidebar-foot quota gauge: the Settings trigger's row geometry, with a ring
+   readout and a menu-surface panel for reset times. */
+
+.root {
+  display: inline-flex;
+  flex: none;
+  width: 100%;
+}
+
+/* The rail centers its own controls; the gauge must not claim the column. */
+.root:has(.rail) {
+  width: auto;
+}
+
+.row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--dsh-sidebar-label-gap);
+  height: 42px;
+  margin: 2px 0 0;
+  padding: 0 calc(var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset));
+  box-sizing: border-box;
+  border: none;
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  border-inline: var(--dsh-sidebar-paint-inset) solid transparent;
+  background-clip: padding-box;
+  color: var(--dsw-alias-label-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* Rail trigger: the same 36x36 box and 12px rounding as the other rail
+   controls. */
+.row.rail {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-inline: 0;
+  background-clip: border-box;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background-color: var(--dsw-alias-interactive-bg-hover);
+  }
+}
+
+.row[aria-expanded='true'] {
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+.row:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.gauge {
+  flex: none;
+}
+
+.track {
+  fill: none;
+  stroke: var(--dsw-alias-border-l3);
+  stroke-width: 2;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--dsw-alias-label-tertiary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.gauge[data-tone='warn'] .arc {
+  stroke: var(--dsw-alias-state-warn-primary);
+}
+
+.gauge[data-tone='exhausted'] .arc {
+  stroke: var(--dsw-alias-state-error-primary);
+}
+
+.readout {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.separator {
+  margin: 0 5px;
+  opacity: 0.5;
+}
+
+.short {
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.percent {
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 500;
+}
+
+.percent[data-tone='warn'],
+.entryValue[data-tone='warn'] {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.percent[data-tone='exhausted'],
+.entryValue[data-tone='exhausted'] {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.panel {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  width: min(248px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 12px;
+  border: 0;
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-specific-menu);
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: default;
+  overflow-x: hidden;
+  overflow-y: auto;
+  bottom: max(12px, calc(anchor(top) + 8px));
+  left: max(12px, anchor(left));
+  position-try-fallbacks: --dsh-quota-below, --dsh-quota-wide;
+}
+
+@position-try --dsh-quota-below {
+  top: max(12px, calc(anchor(bottom) + 8px));
+  bottom: auto;
+}
+
+@position-try --dsh-quota-wide {
+  right: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.title {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+.updated {
+  margin-left: auto;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stale {
+  margin-top: 6px;
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.rows {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: block;
+}
+
+.entryHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.entryLabel {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.entryValue {
+  margin-left: auto;
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  margin: 6px 0 4px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--dsw-alias-label-tertiary);
+}
+
+.barFill[data-tone='warn'] {
+  background: var(--dsw-alias-state-warn-primary);
+}
+
+.barFill[data-tone='exhausted'] {
+  background: var(--dsw-alias-state-error-primary);
+}
+
+.reset {
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
