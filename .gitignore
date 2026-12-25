@@ -7,4 +7,11 @@ lib
 # Local acceptance captures and the Playwright harness.
 .verify
 
+# Credentials and machine-local secrets must never be committed.
+.env
+.env.*
+!.env.example
+keys
+*.local.json
+
 .DS_Store

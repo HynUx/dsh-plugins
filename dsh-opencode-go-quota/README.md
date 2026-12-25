@@ -20,19 +20,19 @@ English: a DSH client plugin that shows OpenCode Go (5-hour / weekly / monthly) 
 
 ## 凭证查找顺序
 
-1. 环境变量 `OPENCODE_GO_API_KEY`（DSH 会加载 `$DSH_HOME/.env`，默认 `~/.dsh/.env`）。
-2. OpenCode CLI 的 `auth.json`（默认 `~/.local/share/opencode/auth.json`，识别 `opencode-go` 和旧版 `opencode` 条目）。
+1. 环境变量 `OPENCODE_GO_API_KEY`（DSH 从其 `.env` 文件加载）。
+2. OpenCode CLI 的 `auth.json`（默认位置由 OpenCode CLI 决定，识别 `opencode-go` 和旧版 `opencode` 条目）。
 
 两处都找不到时 chip 不显示，Host 日志给出 `auth-missing`。
 
 ## 安装
 
-在 profile 的 `cordis.patch.yml`（例如 `~/.dsh/profiles/desktop/cordis.patch.yml`）末尾追加：
+在 DSH profile 的 `cordis.patch.yml` 末尾追加；把 `<checkout>` 换成当前仓库的绝对路径：
 
 ```yaml
 - insert:
     - id: opencode-go-quota
-      name: "/Users/zhaohui/openclaw-data/git/dsh-plugins/dsh-opencode-go-quota/lib/index.js"
+      name: "<checkout>/dsh-opencode-go-quota/lib/index.js"
 ```
 
 然后刷新页面；若 profile 未热加载，重启 DSH。卸载时删除这一段即可。
@@ -43,7 +43,7 @@ English: a DSH client plugin that shows OpenCode Go (5-hour / weekly / monthly) 
 |---|---|---|
 | `endpoint` | `https://opencode.ai/zen/go/v1/usage` | 上游地址，仅接受 http(s)。 |
 | `apiKeyEnv` | `OPENCODE_GO_API_KEY` | 环境变量名；留空禁用。 |
-| `authFile` | `~/.local/share/opencode/auth.json` | CLI 凭证文件；留空禁用，支持 `~/`。 |
+| `authFile` | OpenCode CLI 默认 `auth.json` | CLI 凭证文件；留空禁用，支持 `~/` 简写。 |
 | `refreshIntervalMs` | `30000` | Host 缓存与客户端轮询间隔，最小 5000。 |
 | `requestTimeoutMs` | `10000` | 单次上游请求超时，最小 1000。 |
 | `staleGraceMs` | `600000` | 刷新失败后继续返回上次读数的最长时间。 |
@@ -72,11 +72,13 @@ tests/usage.test.ts     Host 归一化 / 凭证顺序
 ## 构建
 
 ```sh
-cd /Users/zhaohui/openclaw-data/git/dsh-plugins/dsh-opencode-go-quota
+cd dsh-opencode-go-quota
 node_modules/.bin/tsdown --config tsdown.config.ts
 node --import tsx --test tests/usage.test.ts
 ```
 
-`node_modules` 是指向 `../deepseek-harness/node_modules` 的软链（构建与测试都从 DSH checkout 取工具链）；`lib/` 是构建产物，不入库。
+从仓库根目录执行以上命令。`node_modules` 是指向相邻 DSH 源码 checkout 的
+`node_modules` 的软链（构建与测试都从该 checkout 取工具链）；`lib/` 是构建产物，不入库。
 
-`lib/client.js` 由 DSH checkout 的共享预设 `packages/client/tsdown.client.ts` 生成（lazy-CJS factory），因此本仓库需要与 `deepseek-harness` checkout 同级。`.verify/` 下的截图脚本只用于本地验收，不是运行时代码。
+`lib/client.js` 由 DSH checkout 的共享 Client tsdown 预设生成（lazy-CJS
+factory），因此本仓库需要与 DSH 源码 checkout 同级。`.verify/` 下的截图脚本只用于本地验收，不是运行时代码。
